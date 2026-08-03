@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>How to Add a Daily Visual Planner Widget</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color: #1a1a1a; background: #fff; line-height: 1.6; }
+  .header { background: linear-gradient(135deg, #BF5AF2, #7C3AED); color: white; padding: 48px 24px; text-align: center; }
+  .header img { width: 72px; height: 72px; border-radius: 18px; margin-bottom: 16px; }
+  .header h1 { font-size: 28px; font-weight: 700; margin-bottom: 8px; }
+  .header p { font-size: 16px; opacity: 0.85; max-width: 500px; margin: 0 auto; }
+  .container { max-width: 760px; margin: 0 auto; padding: 32px 24px; }
+  .toc { background: #f9f5ff; border-radius: 16px; padding: 24px; margin-bottom: 40px; border: 1px solid #e9d8fd; }
+  .toc h2 { font-size: 16px; font-weight: 700; color: #7C3AED; margin-bottom: 12px; }
+  .toc ul { list-style: none; }
+  .toc ul li { margin-bottom: 8px; }
+  .toc ul li a { color: #7C3AED; text-decoration: none; font-size: 15px; }
+  .toc ul li a:hover { text-decoration: underline; }
+  .section { margin-bottom: 48px; }
+  .section h2 { font-size: 22px; font-weight: 700; color: #1a1a1a; margin-bottom: 16px; padding-bottom: 10px; border-bottom: 2px solid #f0e8ff; display: flex; align-items: center; gap: 10px; }
+  .section h3 { font-size: 17px; font-weight: 600; color: #1a1a1a; margin: 24px 0 12px; }
+  .section p { font-size: 15px; color: #444; margin-bottom: 12px; }
+  .widget-types { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 20px 0; }
+  .widget-card { background: #f9f5ff; border-radius: 16px; padding: 20px; text-align: center; border: 1px solid #e9d8fd; }
+  .widget-card .size-label { font-size: 13px; font-weight: 700; color: #7C3AED; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+  .widget-card .widget-preview { background: linear-gradient(135deg, #1a0a2e, #0d0d1a); border-radius: 12px; padding: 12px; margin: 10px 0; }
+  .widget-card .widget-title { font-size: 12px; font-weight: 700; color: white; text-align: left; }
+  .widget-card .widget-sub { font-size: 10px; color: rgba(255,255,255,0.5); text-align: left; margin-top: 2px; }
+  .widget-task { background: rgba(255,255,255,0.08); border-radius: 8px; padding: 6px 8px; margin-top: 8px; display: flex; align-items: center; gap: 8px; }
+  .widget-task .dot { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,0.4); flex-shrink: 0; }
+  .widget-task .task-text { font-size: 9px; color: rgba(255,255,255,0.8); text-align: left; }
+  .small-preview { height: 60px; display: flex; align-items: center; justify-content: center; }
+  .small-preview .clock { font-size: 28px; }
+  .widget-card .desc { font-size: 12px; color: #666; margin-top: 8px; line-height: 1.4; }
+  .steps { counter-reset: step; }
+  .step { display: flex; gap: 16px; margin-bottom: 20px; }
+  .step-number { width: 32px; height: 32px; background: #BF5AF2; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; flex-shrink: 0; margin-top: 2px; }
+  .step-content h4 { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+  .step-content p { font-size: 14px; color: #555; }
+  .tip-box { background: #f0fdf4; border-radius: 12px; padding: 16px 20px; margin: 20px 0; border-left: 4px solid #34C759; }
+  .tip-box p { font-size: 14px; color: #166534; margin: 0; }
+  .tip-box strong { color: #15803d; }
+  .note-box { background: #fef9ec; border-radius: 12px; padding: 16px 20px; margin: 20px 0; border-left: 4px solid #FFD60A; }
+  .note-box p { font-size: 14px; color: #854d0e; margin: 0; }
+  .troubleshoot-item { background: #fafafa; border-radius: 12px; padding: 16px 20px; margin-bottom: 12px; border: 1px solid #eee; }
+  .troubleshoot-item h4 { font-size: 15px; font-weight: 600; color: #dc2626; margin-bottom: 6px; }
+  .troubleshoot-item p { font-size: 14px; color: #555; margin: 0; }
+  .footer { background: #f9f5ff; padding: 32px 24px; text-align: center; border-top: 1px solid #e9d8fd; }
+  .footer p { font-size: 14px; color: #666; }
+  .footer a { color: #7C3AED; text-decoration: none; font-weight: 600; }
+  @media (max-width: 600px) {
+    .widget-types { grid-template-columns: 1fr; }
+    .header h1 { font-size: 22px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>📅 How to Add a Widget</h1>
+  <p>Keep track of your daily tasks right from your Home Screen — without opening the app.</p>
+</div>
+
+<div class="container">
+
+  <div class="toc">
+    <h2>📋 In This Article</h2>
+    <ul>
+      <li><a href="#widget-types">1. Widget Types</a></li>
+      <li><a href="#add-home">2. Add to Home Screen (iPhone)</a></li>
+      <li><a href="#add-lock">3. Add to Lock Screen (iPhone)</a></li>
+      <li><a href="#edit-remove">4. Edit & Remove Widgets</a></li>
+      <li><a href="#troubleshoot">5. Troubleshooting</a></li>
+    </ul>
+  </div>
+
+  <!-- Section 1 -->
+  <div class="section" id="widget-types">
+    <h2>🧩 1. Widget Types</h2>
+    <p>Daily Visual Planner offers a <strong>Timeline Widget</strong> in three sizes. Choose the one that fits your home screen best.</p>
+
+    <div class="widget-types">
+      <div class="widget-card">
+        <div class="size-label">Small</div>
+        <div class="widget-preview">
+          <div class="small-preview"><span class="clock">⏰</span></div>
+        </div>
+        <div class="desc">Shows your current or next task at a glance.</div>
+      </div>
+      <div class="widget-card">
+        <div class="size-label">Medium</div>
+        <div class="widget-preview">
+          <div class="widget-title">Timeline</div>
+          <div class="widget-sub">Keep track of your next task</div>
+          <div class="widget-task"><div class="dot"></div><div class="task-text">Morning Walk · 6:00 AM</div></div>
+          <div class="widget-task"><div class="dot"></div><div class="task-text">Breakfast · 8:00 AM</div></div>
+        </div>
+        <div class="desc">Shows your upcoming tasks for the day.</div>
+      </div>
+      <div class="widget-card">
+        <div class="size-label">Large</div>
+        <div class="widget-preview">
+          <div class="widget-title">Timeline</div>
+          <div class="widget-sub">Keep track of your next task</div>
+          <div class="widget-task"><div class="dot"></div><div class="task-text">Morning Walk · 6:00 AM</div></div>
+          <div class="widget-task"><div class="dot"></div><div class="task-text">Breakfast · 8:00 AM</div></div>
+          <div class="widget-task"><div class="dot"></div><div class="task-text">Study Session · 9:00 AM</div></div>
+          <div class="widget-task"><div class="dot"></div><div class="task-text">Coffee Break · 11:00 AM</div></div>
+        </div>
+        <div class="desc">Shows a full timeline of your day's tasks.</div>
+      </div>
+    </div>
+
+    <div class="tip-box">
+      <p><strong>💡 Tip:</strong> The Medium and Large widgets show your tasks in order. Tap any task to open it directly in the app.</p>
+    </div>
+  </div>
+
+  <!-- Section 2 -->
+  <div class="section" id="add-home">
+    <h2>📱 2. Add to Home Screen (iPhone)</h2>
+    <p>Follow these steps to add the Daily Visual Planner widget to your iPhone home screen:</p>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-number">1</div>
+        <div class="step-content">
+          <h4>Enter edit mode</h4>
+          <p>Tap and hold any empty area on your home screen until the apps start to jiggle.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-number">2</div>
+        <div class="step-content">
+          <h4>Tap the Edit button</h4>
+          <p>Tap the <strong>Edit</strong> button in the top-left corner, then tap <strong>Add Widget</strong>.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-number">3</div>
+        <div class="step-content">
+          <h4>Find Daily Visual Planner</h4>
+          <p>Scroll or search for <strong>"Daily Visual Planner"</strong> in the widget list.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-number">4</div>
+        <div class="step-content">
+          <h4>Choose a size</h4>
+          <p>Swipe left or right to choose Small, Medium, or Large. Tap <strong>Add Widget</strong>.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-number">5</div>
+        <div class="step-content">
+          <h4>Place and finish</h4>
+          <p>Drag the widget to your preferred position, then tap <strong>Done</strong> in the top-right corner.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="note-box">
+      <p><strong>⚠️ Note:</strong> The widget will only show tasks that have been scheduled for today. Make sure you've added tasks in the app first.</p>
+    </div>
+  </div>
+
+  <!-- Section 3 -->
+  <div class="section" id="add-lock">
+    <h2>🔒 3. Add to Lock Screen (iPhone)</h2>
+    <p>You can also add a small widget to your iPhone lock screen to see your current task without unlocking your device.</p>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-number">1</div>
+        <div class="step-content">
+          <h4>Enter lock screen edit mode</h4>
+          <p>Tap and hold your lock screen until it enters editing mode.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-number">2</div>
+        <div class="step-content">
+          <h4>Tap Customize</h4>
+          <p>Tap <strong>Customize</strong> at the bottom, then select the <strong>lock screen</strong>.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-number">3</div>
+        <div class="step-content">
+          <h4>Add the widget</h4>
+          <p>Tap the widget area below the clock, then select <strong>Daily Visual Planner</strong> from the list.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-number">4</div>
+        <div class="step-content">
+          <h4>Tap Done</h4>
+          <p>Tap <strong>Done</strong> to save. Your current task will now appear on your lock screen.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="tip-box">
+      <p><strong>💡 Tip:</strong> Lock screen widgets require <strong>iOS 16 or later</strong>. Interactive features like checking off tasks require <strong>iOS 17 or later</strong>.</p>
+    </div>
+  </div>
+
+  <!-- Section 4 -->
+  <div class="section" id="edit-remove">
+    <h2>✏️ 4. Edit & Remove Widgets</h2>
+
+    <h3>Edit a widget</h3>
+    <p>Tap and hold the widget for one second, then tap <strong>Edit Widget</strong>. You can customize what the widget displays.</p>
+
+    <h3>Remove a widget</h3>
+    <p>Tap and hold the widget for one second, then tap <strong>Remove Widget</strong>. This only removes it from your home screen — your tasks and data are not deleted.</p>
+  </div>
+
+  <!-- Section 5 -->
+  <div class="section" id="troubleshoot">
+    <h2>🔧 5. Troubleshooting</h2>
+
+    <div class="troubleshoot-item">
+      <h4>Widget shows "No tasks" or is empty</h4>
+      <p>Make sure you have tasks scheduled for today in the app. Open Daily Visual Planner, add a task with today's date, then wait a moment for the widget to refresh.</p>
+    </div>
+
+    <div class="troubleshoot-item">
+      <h4>Widget is not updating</h4>
+      <p>Swipe down on your home screen to refresh, or open the app briefly. iOS controls widget refresh frequency — this is normal behavior.</p>
+    </div>
+
+    <div class="troubleshoot-item">
+      <h4>Widget looks blurry or blank</h4>
+      <p>Remove the widget and add it again. If the issue persists, restart your iPhone and re-add the widget.</p>
+    </div>
+
+    <div class="troubleshoot-item">
+      <h4>Daily Visual Planner doesn't appear in the widget list</h4>
+      <p>Make sure the app is installed and you have opened it at least once. Try restarting your iPhone, then try adding the widget again.</p>
+    </div>
+  </div>
+
+</div>
+
+<div class="footer">
+  <p>Still having trouble? <a href="#">Contact Support</a> · <a href="#">Privacy Policy</a></p>
+  <p style="margin-top:8px;font-size:12px;color:#999;">Daily Visual Planner · Widget Help Guide</p>
+</div>
+
+</body>
+</html>
